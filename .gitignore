@@ -1,0 +1,28 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Trained models and datasets
+models/
+data/
+*.safetensors
+pytorch_model.bin
+checkpoint-*/
+
+# Credentials and environment files
+.env
+.env.*
+!.env.example
+*token*
+*credentials*
+*secret*
+
+# Temporary files
+*.log
+*.zip
