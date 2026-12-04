@@ -1,145 +1,285 @@
-# CSC413 Personal Information Redaction System
+# Personal Information Redaction System
 
-Fine-tuned DistilBERT detects 19 categories of personal information. This application loads the existing Colab checkpoint, reconstructs original character spans, and serves redaction through FastAPI. No retraining is required.
+**Transformer-Based PII Detection and Text Anonymization**
 
-## Existing measured result
+An NLP application that automatically identifies and redacts personally identifiable information (PII) from text using a fine-tuned DistilBERT Transformer.
 
-| Metric | Reported held-out result |
-|---|---:|
-| Strict entity-level precision | 0.7807 |
-| Strict entity-level recall | 0.7698 |
-| Strict entity-level F1 | 0.7752 |
-| Test examples | 108 synthetic English examples |
-| Annotated entities | 934 |
-| PII categories | 19 |
+The system detects 19 categories of sensitive information, including names, email addresses, phone numbers, addresses, and identification numbers. It combines a deep learning inference pipeline with a FastAPI backend for automated text redaction.
 
-These are the user's prior Colab results on OpenPII Mini 10K, not a new evaluation of this application. The notebook used strict IOB2 seqeval scoring after token alignment. The original checkpoint, notebook, and dataset were not available in this workspace. This milestone adds serving code and tests; it makes no accuracy improvement claim.
+Developed independently as a CSC413 (Neural Networks and Deep Learning) project at the University of Toronto.
 
-Labels: AGE, BUILDINGNUM, CITY, CREDITCARDNUMBER, DATE, DRIVERLICENSENUM, EMAIL, GENDER, GIVENNAME, IDCARDNUM, PASSPORTNUM, SEX, SOCIALNUM, STREET, SURNAME, TAXNUM, TELEPHONENUM, TITLE, ZIPCODE. The application reads the actual BIO label IDs from the checkpoint, never guesses their order.
+## Features
 
-## Export the existing Colab model
+- **Transformer-Based PII Detection:** Fine-tuned DistilBERT for token-level named entity recognition (NER).
+- **19 Entity Categories:** Supports personal identifiers, contact information, locations, and other annotated attributes.
+- **Automated Text Redaction:** Replaces detected entities with category-specific placeholders while preserving surrounding text.
+- **REST API:** FastAPI backend with a `POST /redact` endpoint.
+- **Long-Text Processing:** Supports inputs exceeding the model's context window through overlapping token windows.
+- **Model Evaluation:** Entity-level precision, recall, F1, per-category analysis, and rule-based baseline comparison.
+- **Automated Testing:** 20 tests covering inference components, redaction logic, API behaviour, and evaluation.
 
-If the training session still has `trainer` and `tokenizer`, run:
+## Example
 
-```python
-from google.colab import files
-import shutil
-
-# Preserve the exact mapping used during training; do not regenerate its order.
-print(trainer.model.config.id2label)
-trainer.save_model('/content/pii-distilbert-final')
-tokenizer.save_pretrained('/content/pii-distilbert-final')
-archive = shutil.make_archive('/content/pii-distilbert-final', 'zip',
-                              '/content', 'pii-distilbert-final')
-files.download(archive)
-```
-
-If the runtime has ended but the earlier save-to-Drive cell succeeded, the checkpoint should be in `MyDrive/CSC413/PII_Model_Pilot/model`. Mount Drive and zip that folder instead:
-
-```python
-from google.colab import drive, files
-import shutil
-drive.mount('/content/drive')
-archive = shutil.make_archive('/content/pii-distilbert-final', 'zip',
-    '/content/drive/MyDrive/CSC413/PII_Model_Pilot/model')
-files.download(archive)
-```
-
-Extract the download so the local layout is:
+**Input:**
 
 ```text
-pii-redaction/
-  models/
-    pii-distilbert-final/
-      config.json
-      model.safetensors       # or pytorch_model.bin; sharded weights also supported
-      tokenizer.json
-      tokenizer_config.json
-      special_tokens_map.json
-      vocab.txt
+Contact John Smith at john@example.com.
 ```
 
-The directory named by `PII_MODEL_DIR` must directly contain `config.json`, tokenizer files, and weights. A tokenizer-only export is insufficient. If config contains `LABEL_0` rather than `O`, `B-AGE`, etc., re-export the original training mapping with the checkpoint; do not infer IDs alphabetically. Only load a checkpoint you trust. Model files and datasets are excluded from Git.
+**Illustrative redacted output:**
 
-## Install, test, and run (Windows PowerShell)
+```text
+Contact [GIVENNAME] [SURNAME] at [EMAIL].
+```
 
-Open a terminal in this project's `pii-redaction` folder. Python 3.11 or newer is required.
+The application returns both the redacted text and structured entity detections, including character offsets, labels, and model confidence scores.
+
+Actual predictions depend on the trained model.
+
+## Model Architecture
+
+The system uses `distilbert-base-uncased`, fine-tuned for named entity recognition using the BIO tagging scheme.
+
+```text
+Input Text
+    |
+    v
+DistilBERT Tokenizer
+    |
+    v
+Transformer Encoder
+    |
+    v
+Token Classification Layer
+    |
+    v
+BIO Entity Predictions
+    |
+    v
+Character Span Reconstruction
+    |
+    v
+Redacted Text
+```
+
+Each input token is assigned a label indicating whether it begins an entity (`B`), continues an entity (`I`), or falls outside an entity (`O`).
+
+The inference pipeline converts token predictions into character offsets in the original text. Detected spans are subsequently replaced with appropriate placeholders.
+
+### Technologies
+
+- **Language:** Python
+- **Deep Learning:** PyTorch, Hugging Face Transformers
+- **Model:** DistilBERT
+- **Backend:** FastAPI, Uvicorn
+- **Evaluation:** seqeval, custom exact-span evaluator
+- **Testing:** pytest
+
+## Dataset
+
+The model was trained using the [Ai4Privacy OpenPII dataset](https://huggingface.co/datasets/ai4privacy/pii-masking-openpii-1m).
+
+The initial implementation uses the English-language portion of the OpenPII Mini 10K subset.
+
+| Property | Value |
+|---|---:|
+| English examples | 1,256 |
+| Annotated entities | 10,859 |
+| PII categories | 19 |
+| Held-out test examples | 108 |
+| Test-set annotated entities | 934 |
+
+The dataset contains synthetic text with character-level annotations identifying sensitive information.
+
+Annotations are converted into BIO labels aligned with the DistilBERT tokenizer for supervised token classification.
+
+## Model Performance
+
+The trained model was evaluated on 108 held-out synthetic English examples containing 934 annotated entities.
+
+### Evaluation Results
+
+| Metric | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| DistilBERT (strict BIO evaluation) | 78.07% | 76.98% | **77.52%** |
+| DistilBERT (exact character-span evaluation) | 66.48% | 76.87% | **71.30%** |
+| EMAIL regex baseline (all categories) | 94.03% | 6.75% | 12.59% |
+
+The two DistilBERT evaluations measure different outputs. Strict BIO evaluation measures token-aligned entity predictions, whereas exact character-span evaluation requires the predicted entity type and original text boundaries to match the ground truth.
+
+The regex baseline detects only email addresses and therefore has limited recall across the full set of 19 categories.
+
+For EMAIL detection specifically:
+
+| Model | EMAIL F1 |
+|---|---:|
+| DistilBERT | **98.53%** |
+| Regex baseline | 93.33% |
+
+### Key Findings
+
+The Transformer achieves strong performance on structured entities, including dates, email addresses, telephone numbers, and postal codes.
+
+Performance is weaker on certain identification numbers, street names, and context-dependent personal attributes.
+
+These errors highlight challenges associated with limited training data, similar entity patterns, and exact-span reconstruction.
+
+Because the evaluation uses synthetic data and a relatively small test set, the results do not establish reliable anonymization of real-world documents.
+
+## Installation
+
+### Requirements
+
+- Python 3.11 or newer
+- pip
+- A compatible fine-tuned DistilBERT checkpoint
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+cd YOUR_REPOSITORY
+```
+
+Replace the placeholder URL with your actual GitHub repository address.
+
+### 2. Create a virtual environment
+
+**Windows PowerShell:**
 
 ```powershell
 python -m venv .venv
+```
+
+### 3. Install dependencies
+
+```powershell
 .\.venv\Scripts\python.exe -m pip install -e '.[test]'
-.\.venv\Scripts\python.exe -m pytest -q
+```
+
+### 4. Configure the model
+
+Place the exported trained model and tokenizer files inside:
+
+```text
+models/
+└── pii-distilbert-final/
+    ├── config.json
+    ├── model.safetensors
+    ├── tokenizer.json
+    ├── tokenizer_config.json
+    └── vocab.txt
+```
+
+The checkpoint must contain the original BIO label mappings used during training.
+
+Model weights and datasets are excluded from this repository. The model can be recreated using the project's training code and the linked dataset.
+
+### 5. Start the API
+
+```powershell
 $env:PII_MODEL_DIR = (Resolve-Path '.\models\pii-distilbert-final').Path
+
 .\.venv\Scripts\python.exe -m uvicorn pii_redaction.api:app --host 127.0.0.1 --port 8000
 ```
 
-No shell activation is needed. Tests create a tiny local random checkpoint and need no downloaded pretrained weights. The real server deliberately fails startup if the model is missing or its labels are invalid. On macOS/Linux use `.venv/bin/python` and `export PII_MODEL_DIR="$PWD/models/pii-distilbert-final"`.
+Open the interactive API documentation:
 
-Open http://127.0.0.1:8000/docs for interactive requests. In a second PowerShell terminal:
+**http://127.0.0.1:8000/docs**
+
+## API Usage
+
+### `POST /redact`
+
+Submit text for PII identification and redaction.
+
+**Request:**
+
+```json
+{
+  "text": "Contact John at john@example.com."
+}
+```
+
+**Illustrative response:**
+
+```json
+{
+  "redacted_text": "Contact [GIVENNAME] at [EMAIL].",
+  "entities": [
+    {
+      "start": 8,
+      "end": 12,
+      "label": "GIVENNAME",
+      "score": 0.95
+    },
+    {
+      "start": 16,
+      "end": 32,
+      "label": "EMAIL",
+      "score": 0.99
+    }
+  ]
+}
+```
+
+Confidence values above are illustrative, not measured predictions.
+
+### `GET /health`
+
+Returns the application's readiness status after model initialization.
+
+## Testing and Evaluation
+
+Run automated tests:
 
 ```powershell
-$body = @{ text = 'Email Ana at ana@example.com.' } | ConvertTo-Json
-Invoke-RestMethod -Uri 'http://127.0.0.1:8000/redact' -Method Post -ContentType 'application/json' -Body $body | ConvertTo-Json -Depth 5
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-The response contains `redacted_text` and `entities`, each with `start`, `end`, `label`, and `score`. Actual detections depend on your model. For example, an EMAIL span covering `ana@example.com` is replaced with `[EMAIL]`. Empty input is accepted. Non-string text, extra fields, or more than 20,000 characters returns 422. `GET /health` reports readiness after model loading.
+The project includes 20 automated tests covering redaction functionality, span reconstruction, model loading, API behaviour, and evaluation.
 
-Python use:
+To reproduce the exact-span benchmark, export the original held-out dataset to `data/test.jsonl` and run:
 
-```python
-from pii_redaction.inference import Redactor, redact
-engine = Redactor('models/pii-distilbert-final')
-text = 'Email ana@example.com.'
-spans = engine.predict(text)
-print(redact(text, spans))
-```
-
-## Span semantics and limitations
-
-- Offsets are zero-based, end-exclusive Python Unicode character indices into the **original input**. JavaScript clients must account for UTF-16 indexing when emoji are present.
-- Fast-tokenizer offsets preserve the original text rather than decoding lowercased WordPieces. Special tokens are excluded. Whitespace inside a multi-token entity is included; all text outside spans is preserved.
-- Each `B-` starts a new entity. An orphan or type-changing `I-` starts a new entity as a deliberate defensive repair. This differs from strict IOB2 scoring and must be evaluated separately.
-- Long input uses overlapping windows (128-token overlap for the saved 512-position model). Duplicate token offsets use the window with most context on both sides; ties use the earlier window. BIO decoding runs once across the resulting token stream. Window disagreement can still split or misclassify entities.
-- Confidence is the minimum predicted token probability in a span, not calibrated probability of correctness. No confidence threshold silently drops detected PII.
-- Inference runs on CPU, one window at a time, with concurrent model calls serialized. The model loads once at startup and only from local files.
-- This is a local demonstration, not guaranteed anonymization. Missed PII remains in the output. The 108-example synthetic result does not establish real-document performance. The app does not explicitly log request bodies or echo them in validation errors. Before any hosted deployment, add authentication, transport security, request-body/concurrency limits at the server boundary, and review infrastructure logging.
-
-Implementation references: [Hugging Face tokenizer offsets and overflow](https://huggingface.co/docs/transformers/internal/tokenization_utils) and [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/).
-
-## Evaluation and baseline tools
-
-Export the **existing held-out split** from your original Colab notebook. Do not re-split it or substitute training examples:
-
-```python
-import json
-from google.colab import files
-with open('/content/test.jsonl', 'w', encoding='utf-8') as f:
-    for row in data['test']:
-        f.write(json.dumps({'source_text': row['source_text'],
-                            'privacy_mask': row['privacy_mask']}, ensure_ascii=False) + '\n')
-files.download('/content/test.jsonl')
-```
-
-Put it in `data/test.jsonl`, then run from the project folder:
+**DistilBERT evaluation:**
 
 ```powershell
-.\.venv\Scripts\python.exe -m pii_redaction.evaluate data/test.jsonl --backend regex
 .\.venv\Scripts\python.exe -m pii_redaction.evaluate data/test.jsonl --backend model --model-dir models/pii-distilbert-final
 ```
 
-Both report micro and per-category precision, recall, F1, TP, FP, FN, and support. Matches require exact original character boundaries **and** entity label. Duplicate documents and invalid gold offsets are rejected. This new character-span evaluation is not directly interchangeable with the earlier token-aligned strict seqeval result: it includes the full annotation spans and uses the application decoder.
+**Regex baseline:**
 
-The included baseline is intentionally EMAIL-only. All other gold categories count as misses in the overall score. Its `score=1` is a placeholder, not a probability. No real-data baseline result has been measured here.
+```powershell
+.\.venv\Scripts\python.exe -m pii_redaction.evaluate data/test.jsonl --backend regex
+```
 
-Next experiment: preserve the original pilot checkpoint and split; audit annotation/token alignment and synthetic template overlap; create and freeze larger English train/validation/test manifests; choose settings using validation only; report both exact character-span and strict BIO metrics on the final untouched test set, with per-category errors and baseline comparison. Dataset expansion and retraining have not been performed in this milestone.
+The evaluation reports micro-averaged and per-category precision, recall, F1, and entity-level error counts.
 
-## Project files
+## Limitations
 
-Verification in this workspace: **20 tests passed** on Python 3.14.3, PyTorch 2.14.0, Transformers 4.57.6, FastAPI 0.165.1, Starlette 1.10.0, pytest 9.2.0, and httpx 0.29.0. One upstream warning notes that Starlette is deprecating its httpx test-client integration. Tests use deterministic classifier outputs in a tiny generated checkpoint; they do not validate your trained model's accuracy. Dependency ranges in `pyproject.toml` are compatibility bounds, not a full lockfile.
+- **False negatives:** The model can fail to identify sensitive information, leaving it exposed.
+- **False positives:** Ordinary text may be incorrectly classified and redacted.
+- **Synthetic training data:** Performance on the dataset may not generalize to real documents.
+- **Limited evaluation size:** The initial test set contains 108 English examples.
+- **Confidence calibration:** Reported scores are not calibrated probabilities of correct detection.
 
-- `pii_redaction/inference.py`: local model loader, windowed prediction, BIO reconstruction, redaction.
-- `pii_redaction/api.py`: FastAPI lifecycle, validation, `/redact`, and `/health`.
-- `pii_redaction/evaluate.py`: exact-span evaluation and EMAIL regex baseline.
-- `tests/`: API, span logic, offline model loading, long-input, and metric tests.
+This project is an experimental NLP application and should not be relied upon as a guaranteed privacy or anonymization solution.
 
-Keep your original training/exploration notebooks alongside this application when adding it to GitHub. No repository was modified or published automatically.
+## Future Improvements
+
+- Expand training using a larger English subset of OpenPII.
+- Improve recall and precision for poorly performing PII categories.
+- Investigate token-boundary errors and model misclassifications.
+- Compare additional Transformer architectures and training configurations.
+- Add a user-facing web interface for interactive redaction.
+- Containerize and deploy the application.
+
+## Acknowledgments
+
+- [Hugging Face Transformers](https://huggingface.co/docs/transformers)
+- [Ai4Privacy OpenPII Dataset](https://huggingface.co/datasets/ai4privacy/pii-masking-openpii-1m)
+- [FastAPI](https://fastapi.tiangolo.com/)
+
+**Author:** Shane Fernando  
+University of Toronto | CSC413: Neural Networks and Deep Learning
+
