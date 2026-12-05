@@ -1,0 +1,10 @@
+{
+  "test_loss": 0.0431472584605217,
+  "test_model_preparation_time": 0.0027,
+  "test_precision": 0.9240793201133144,
+  "test_recall": 0.9258027894907558,
+  "test_f1": 0.9249402519544699,
+  "test_runtime": 6.4983,
+  "test_samples_per_second": 230.829,
+  "test_steps_per_second": 28.931
+}
