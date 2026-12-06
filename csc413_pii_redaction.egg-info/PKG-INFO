@@ -1,12 +1,14 @@
 Metadata-Version: 2.4
 Name: csc413-pii-redaction
-Version: 0.1.0
-Summary: Character-offset PII redaction with a locally saved DistilBERT model
+Version: 0.2.0
+Summary: Character-offset PII redaction and local document redaction with DistilBERT
 Requires-Python: >=3.11
 Requires-Dist: fastapi<1,>=0.115
 Requires-Dist: uvicorn<1,>=0.30
 Requires-Dist: transformers<5,>=4.52
 Requires-Dist: torch<3,>=2.6
+Requires-Dist: pymupdf<2,>=1.25
+Requires-Dist: python-multipart>=0.0.20
 Provides-Extra: test
 Requires-Dist: pytest<10,>=8; extra == "test"
 Requires-Dist: httpx<1,>=0.27; extra == "test"

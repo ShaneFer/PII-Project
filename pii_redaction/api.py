@@ -1,3 +1,4 @@
+"""FastAPI text and document redaction endpoints."""
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 import os
@@ -5,6 +6,8 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
+
+from .document_routes import router as document_router
 from .inference import Redactor, redact
 
 
@@ -29,7 +32,7 @@ def create_app(predictor=None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
         app.state.predictor = predictor if predictor is not None else Redactor(
-            os.getenv("PII_MODEL_DIR", "models/pii-distilbert-final"))
+            os.getenv("PII_MODEL_DIR", "models/pii-distilbert-v2"))
         yield
         del app.state.predictor
 
@@ -38,7 +41,12 @@ def create_app(predictor=None) -> FastAPI:
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request, exc):
         # Default validation responses may echo submitted private text.
-        return JSONResponse(status_code=422, content={"detail": "Expected only a text string of at most 20000 characters"})
+        detail = (
+            "Expected only a text string of at most 20000 characters"
+            if request.url.path == "/redact"
+            else "Invalid upload. Supply a file using the multipart 'file' field."
+        )
+        return JSONResponse(status_code=422, content={"detail": detail})
 
     @app.get("/health")
     def health():
@@ -50,6 +58,7 @@ def create_app(predictor=None) -> FastAPI:
         return {"redacted_text": redact(body.text, spans),
                 "entities": [asdict(span) for span in spans]}
 
+    app.include_router(document_router)
     return app
 
 

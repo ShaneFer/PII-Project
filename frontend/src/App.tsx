@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { API_BASE, codePoints, MAX_CHARACTERS, redactText, type Redaction } from './api';
+import DocumentUpload from './components/DocumentUpload';
 
 type Result = Redaction & { original: string };
 
@@ -17,12 +18,13 @@ function Highlights({ result }: { result: Result }) {
 }
 
 export default function App() {
+  const [mode, setMode] = useState<'text' | 'document'>('text');
   const [text, setText] = useState('');
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
-  const [health, setHealth] = useState('Checking API');
+  const [health, setHealth] = useState('Checking service');
   const [healthAttempt, setHealthAttempt] = useState(0);
   const active = useRef<AbortController | null>(null);
   const revision = useRef(0);
@@ -30,15 +32,15 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => { controller.abort(); setHealth('API unavailable'); }, 5000);
-    setHealth('Checking API');
+    const timer = window.setTimeout(() => { controller.abort(); setHealth('Service unavailable'); }, 5000);
+    setHealth('Checking service');
     void fetch(`${API_BASE}/health`, { signal: controller.signal, cache: 'no-store', credentials: 'omit' })
       .then(async response => {
         const data: unknown = await response.json();
         setHealth(response.ok && typeof data === 'object' && data !== null &&
-          'status' in data && data.status === 'ready' ? 'API ready' : 'API unavailable');
+          'status' in data && data.status === 'ready' ? 'Service connected' : 'Service unavailable');
       })
-      .catch(() => { if (!controller.signal.aborted) setHealth('API unavailable'); })
+      .catch(() => { if (!controller.signal.aborted) setHealth('Service unavailable'); })
       .finally(() => window.clearTimeout(timer));
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [healthAttempt]);
@@ -66,7 +68,7 @@ export default function App() {
     }, 60_000);
     try {
       const data = await redactText(text, controller.signal);
-      if (revision.current === id) { setResult({ ...data, original: text }); setHealth('API ready'); }
+      if (revision.current === id) { setResult({ ...data, original: text }); setHealth('Service connected'); }
     } catch (err) {
       if (revision.current === id) setError(err instanceof Error ? err.message : 'Redaction failed. Try again.');
     } finally {
@@ -80,7 +82,7 @@ export default function App() {
     const id = revision.current;
     try {
       await navigator.clipboard.writeText(result.redacted_text);
-      if (id === revision.current) setCopyStatus('Copied redacted output.');
+      if (id === revision.current) setCopyStatus('Copied redacted text.');
     } catch {
       if (id === revision.current) setCopyStatus('Copy unavailable. Select the output and copy it manually.');
     }
@@ -91,36 +93,53 @@ export default function App() {
   const chars = result ? codePoints(result.original) : [];
 
   return <main>
-    <header><a className="brand" href="./"><span className="brand-icon" aria-hidden="true">▦</span> PII / REDACTION</a>
-      <div className="connection"><span className={health === 'API ready' ? 'dot ready' : 'dot'} />
+    <header><a className="brand" href="./"><span className="brand-icon" aria-hidden="true">▦</span> PII Redaction</a>
+      <div className="connection"><span className={health === 'Service connected' ? 'dot ready' : 'dot'} />
         <span role="status">{health}</span><button className="text-button" onClick={() => setHealthAttempt(v => v + 1)}>Recheck</button></div>
     </header>
-    <section className="intro"><p className="eyebrow">CSC413 · PERSONAL INFORMATION DETECTION</p>
-      <h1>Share the message.<br /><span>Keep the personal, private.</span></h1>
-      <p>Find sensitive information, review the detections, and copy a redacted version.</p>
+    <section className="intro"><p className="eyebrow">AI-POWERED PRIVACY TOOL</p>
+      <h1>Share the message.<br /><span>Keep personal details private.</span></h1>
+      <p>Detect and redact personal information in text and documents.</p>
     </section>
-    <aside className="privacy"><strong>Review before sharing.</strong> This experimental model can miss personal information.
-      Text is sent to the configured API. This interface does not log or save it; server handling depends on your setup.
-      Use synthetic text for demos. Copying places output on your system clipboard.</aside>
+    <aside className="privacy">AI can miss sensitive information. <strong>Always review redacted content before sharing.</strong></aside>
+    <details className="privacy-details">
+      <summary>Privacy &amp; limitations</summary>
+      <p>Submitted text and documents are sent to the configured API for processing. This interface does not log or persist your content; server logging and retention depend on your setup. Use synthetic content for demos.</p>
+      <p>Uploads may use temporary server storage. Clearing a file does not guarantee secure memory or disk erasure. Copying puts the redacted text on your system clipboard; downloads are saved by your browser.</p>
+      <p>This is an experimental tool, not guaranteed anonymization. No detections does not mean a document is free of personal information. Review original and redacted versions before sharing.</p>
+      <p>PDF redaction removes whole words when partly detected. Image-only pages are rejected, and images alongside text or vector shapes are not analyzed. DOCX and OCR are not supported. PDF output removes metadata and may invalidate digital signatures or change complex layouts.</p>
+    </details>
+    <div className="mode-tabs" role="tablist" aria-label="Redaction mode">
+      {(['text', 'document'] as const).map(value => <button key={value} id={`${value}-tab`}
+        role="tab" aria-selected={mode === value} aria-controls={`${value}-panel`}
+        tabIndex={mode === value ? 0 : -1} onClick={() => setMode(value)}
+        onKeyDown={event => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const next = event.key === 'Home' ? 'text' : event.key === 'End' ? 'document' : mode === 'text' ? 'document' : 'text';
+          setMode(next); document.getElementById(`${next}-tab`)?.focus();
+        }}>{value === 'text' ? 'Text Redaction' : 'Document Redaction'}</button>)}
+    </div>
+    <div id="text-panel" role="tabpanel" aria-labelledby="text-tab" hidden={mode !== 'text'}>
     <div className="workspace">
-      <section className="panel"><div className="panel-heading"><h2><span>01</span> Original text</h2>
+      <section className="panel"><div className="panel-heading"><h2><span>01</span> Your text</h2>
         <button onClick={() => changeText('')} disabled={!text && !result && !busy}>Clear</button></div>
         <label className="sr-only" htmlFor="input">Text to redact</label>
         <textarea id="input" value={text} onChange={event => changeText(event.target.value)}
           placeholder="Paste or type text to review…" spellCheck={false} autoComplete="off" autoCorrect="off"
-          autoCapitalize="off" aria-describedby="count input-hint" aria-invalid={count > MAX_CHARACTERS} />
+          autoCapitalize="off" aria-describedby={count > MAX_CHARACTERS ? 'count input-hint' : 'count'} aria-invalid={count > MAX_CHARACTERS} />
         <div className="input-footer"><span id="count" className={count > MAX_CHARACTERS ? 'invalid' : ''}>
           {count.toLocaleString()} / 20,000 characters</span><button className="primary" onClick={() => void submit()}
-            disabled={busy || !text.trim() || count > MAX_CHARACTERS}>{busy ? 'Redacting…' : 'Redact text →'}</button></div>
-        <p id="input-hint" className="hint">{count > MAX_CHARACTERS ? 'Shorten the text before submitting.' : 'Text stays editable. Editing cancels the pending result.'}</p>
+            disabled={busy || !text.trim() || count > MAX_CHARACTERS}>{busy ? 'Redacting…' : 'Redact information →'}</button></div>
+        {count > MAX_CHARACTERS && <p id="input-hint" className="hint invalid">Shorten the text before submitting.</p>}
       </section>
-      <section className="panel output" aria-busy={busy}><div className="panel-heading"><h2><span>02</span> Redacted output</h2>
+      <section className={`panel output${result ? ' has-result' : ''}`} aria-busy={busy}><div className="panel-heading"><h2><span>02</span> Redacted text</h2>
         <button onClick={() => void copy()} disabled={!result}>Copy output</button></div>
         {result ? <pre className="redacted" aria-label="Redacted text">{result.redacted_text}</pre> :
           <div className="empty"><span className={busy ? 'empty-symbol pulse' : 'empty-symbol'} aria-hidden="true">▤</span>
-            <h3>{busy ? 'Reviewing your text' : 'A little less personal.'}</h3>
-            <p>{busy ? 'Waiting for your FastAPI model. You can clear or edit to cancel.' : 'Your redacted text will appear here.'}</p></div>}
-        <p className="hint" role="status">{copyStatus || (result ? `${result.entities.length} entities detected. Review the output before sharing.` : busy ? 'Redaction in progress.' : 'Ready when you are.')}</p>
+            <h3>{busy ? 'Reviewing your text' : 'Your redacted text will appear here.'}</h3>
+            {busy && <p>Looking for personal information…</p>}</div>}
+        <p className={result || copyStatus ? 'hint' : 'sr-only'} role="status">{copyStatus || (result ? `${result.entities.length} entities detected. Review before sharing.` : busy ? 'Redaction in progress.' : '')}</p>
       </section>
     </div>
     {error && <div className="error" role="alert">{error}</div>}
@@ -138,6 +157,11 @@ export default function App() {
           </table></div>
         </details></>}
     </section>}
+    </div>
+    <div id="document-panel" role="tabpanel" aria-labelledby="document-tab" hidden={mode !== 'document'}>
+      <DocumentUpload />
+    </div>
     <footer><span>CSC413 / PII REDACTION</span><span>FastAPI + DistilBERT · Experimental research prototype</span></footer>
   </main>;
 }
+

@@ -11,9 +11,24 @@ beforeEach(() => {
     ? Promise.resolve(new Response('{"status":"ready"}')) : post(url, init)));
 });
 const input = () => screen.getByRole('textbox', { name: 'Text to redact' });
-const redact = () => screen.getByRole('button', { name: /Redact text/ });
+const redact = () => screen.getByRole('button', { name: /Redact information/ });
 
 describe('redaction interface', () => {
+  it('switches mode tabs by keyboard and preserves the text draft', async () => {
+    render(<App />);
+    fireEvent.change(input(), { target: { value: 'draft' } });
+    const textTab = screen.getByRole('tab', { name: 'Text Redaction' });
+    const documentTab = screen.getByRole('tab', { name: 'Document Redaction' });
+    fireEvent.keyDown(textTab, { key: 'ArrowRight' });
+    expect(documentTab).toHaveAttribute('aria-selected', 'true');
+    expect(documentTab).toHaveFocus();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Drop a document/ })).toBeVisible();
+    fireEvent.keyDown(documentTab, { key: 'Home' });
+    expect(input()).toHaveValue('draft');
+    expect(screen.queryByRole('button', { name: /Drop a document/ })).not.toBeInTheDocument();
+    await screen.findByText('Service connected');
+  });
   it('blocks empty, whitespace and over-limit input, counting emoji as one', async () => {
     render(<App />);
     expect(redact()).toBeDisabled();
@@ -23,7 +38,7 @@ describe('redaction interface', () => {
     expect(redact()).toBeEnabled();
     fireEvent.change(input(), { target: { value: 'a'.repeat(20_001) } });
     expect(redact()).toBeDisabled();
-    await screen.findByText('API ready');
+    await screen.findByText('Service connected');
   });
   it('sends exact input, shows Unicode-aligned entities and copies only backend output', async () => {
     const user = userEvent.setup();
@@ -82,3 +97,4 @@ describe('redaction interface', () => {
     expect(await screen.findByText(/Copy unavailable/)).toBeInTheDocument();
   });
 });
+

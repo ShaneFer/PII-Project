@@ -1,0 +1,15 @@
+This is a Vite configuration snippet, NOT a replacement for your existing vite.config.ts.
+Merge the server.proxy setting into your existing defineConfig({ ... }) object:
+
+server: {
+  proxy: {
+    '/api': {
+      target: 'http://127.0.0.1:8000',
+      changeOrigin: true,
+      rewrite: (path) => path.replace(/^\/api/, ''),
+    },
+  },
+},
+
+If your frontend already proxies /api to FastAPI and strips /api, make no changes.
+Alternatively use VITE_API_BASE_URL=http://127.0.0.1:8000 plus explicit CORS settings in FastAPI.

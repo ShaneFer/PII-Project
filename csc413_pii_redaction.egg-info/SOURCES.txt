@@ -7,8 +7,11 @@ csc413_pii_redaction.egg-info/requires.txt
 csc413_pii_redaction.egg-info/top_level.txt
 pii_redaction/__init__.py
 pii_redaction/api.py
+pii_redaction/document_routes.py
+pii_redaction/documents.py
 pii_redaction/evaluate.py
 pii_redaction/inference.py
+tests/test_documents_upload.py
 tests/test_evaluate.py
 tests/test_model_integration.py
 tests/test_redaction.py

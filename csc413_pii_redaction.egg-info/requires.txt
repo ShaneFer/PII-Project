@@ -2,6 +2,8 @@ fastapi<1,>=0.115
 uvicorn<1,>=0.30
 transformers<5,>=4.52
 torch<3,>=2.6
+pymupdf<2,>=1.25
+python-multipart>=0.0.20
 
 [test]
 pytest<10,>=8
