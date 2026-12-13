@@ -95,20 +95,13 @@ export default function App() {
   return <main>
     <header><a className="brand" href="./"><span className="brand-icon" aria-hidden="true">▦</span> PII Redaction</a>
       <div className="connection"><span className={health === 'Service connected' ? 'dot ready' : 'dot'} />
-        <span role="status">{health}</span><button className="text-button" onClick={() => setHealthAttempt(v => v + 1)}>Recheck</button></div>
+        <span role="status">{health}</span><button className="text-button" onClick={() => setHealthAttempt(v => v + 1)}>Recheck</button>
+        <a className="repo-link" href="https://github.com/ShaneFer/PII-Project" target="_blank" rel="noopener noreferrer">GitHub</a></div>
     </header>
-    <section className="intro"><p className="eyebrow">AI-POWERED PRIVACY TOOL</p>
-      <h1>Share the message.<br /><span>Keep personal details private.</span></h1>
-      <p>Detect and redact personal information in text and documents.</p>
+    <section className="intro">
+      <h1>Personal Information Redaction</h1>
+      <p>Detect and redact sensitive information in text and documents using a fine-tuned DistilBERT model.</p>
     </section>
-    <aside className="privacy">AI can miss sensitive information. <strong>Always review redacted content before sharing.</strong></aside>
-    <details className="privacy-details">
-      <summary>Privacy &amp; limitations</summary>
-      <p>Submitted text and documents are sent to the configured API for processing. This interface does not log or persist your content; server logging and retention depend on your setup. Use synthetic content for demos.</p>
-      <p>Uploads may use temporary server storage. Clearing a file does not guarantee secure memory or disk erasure. Copying puts the redacted text on your system clipboard; downloads are saved by your browser.</p>
-      <p>This is an experimental tool, not guaranteed anonymization. No detections does not mean a document is free of personal information. Review original and redacted versions before sharing.</p>
-      <p>PDF redaction removes whole words when partly detected. Image-only pages are rejected, and images alongside text or vector shapes are not analyzed. DOCX and OCR are not supported. PDF output removes metadata and may invalidate digital signatures or change complex layouts.</p>
-    </details>
     <div className="mode-tabs" role="tablist" aria-label="Redaction mode">
       {(['text', 'document'] as const).map(value => <button key={value} id={`${value}-tab`}
         role="tab" aria-selected={mode === value} aria-controls={`${value}-panel`}
@@ -122,7 +115,7 @@ export default function App() {
     </div>
     <div id="text-panel" role="tabpanel" aria-labelledby="text-tab" hidden={mode !== 'text'}>
     <div className="workspace">
-      <section className="panel"><div className="panel-heading"><h2><span>01</span> Your text</h2>
+      <section className="panel"><div className="panel-heading"><h2>Input Text</h2>
         <button onClick={() => changeText('')} disabled={!text && !result && !busy}>Clear</button></div>
         <label className="sr-only" htmlFor="input">Text to redact</label>
         <textarea id="input" value={text} onChange={event => changeText(event.target.value)}
@@ -130,20 +123,18 @@ export default function App() {
           autoCapitalize="off" aria-describedby={count > MAX_CHARACTERS ? 'count input-hint' : 'count'} aria-invalid={count > MAX_CHARACTERS} />
         <div className="input-footer"><span id="count" className={count > MAX_CHARACTERS ? 'invalid' : ''}>
           {count.toLocaleString()} / 20,000 characters</span><button className="primary" onClick={() => void submit()}
-            disabled={busy || !text.trim() || count > MAX_CHARACTERS}>{busy ? 'Redacting…' : 'Redact information →'}</button></div>
+            disabled={busy || !text.trim() || count > MAX_CHARACTERS}>{busy ? 'Redacting…' : 'Redact Text'}</button></div>
         {count > MAX_CHARACTERS && <p id="input-hint" className="hint invalid">Shorten the text before submitting.</p>}
       </section>
-      <section className={`panel output${result ? ' has-result' : ''}`} aria-busy={busy}><div className="panel-heading"><h2><span>02</span> Redacted text</h2>
+      <section className={`panel output${result ? ' has-result' : ''}`} aria-busy={busy}><div className="panel-heading"><h2>Redacted Output</h2>
         <button onClick={() => void copy()} disabled={!result}>Copy output</button></div>
         {result ? <pre className="redacted" aria-label="Redacted text">{result.redacted_text}</pre> :
-          <div className="empty"><span className={busy ? 'empty-symbol pulse' : 'empty-symbol'} aria-hidden="true">▤</span>
-            <h3>{busy ? 'Reviewing your text' : 'Your redacted text will appear here.'}</h3>
-            {busy && <p>Looking for personal information…</p>}</div>}
+          <div className="empty"><p>{busy ? 'Processing text…' : 'Redacted text will appear here.'}</p></div>}
         <p className={result || copyStatus ? 'hint' : 'sr-only'} role="status">{copyStatus || (result ? `${result.entities.length} entities detected. Review before sharing.` : busy ? 'Redaction in progress.' : '')}</p>
       </section>
     </div>
     {error && <div className="error" role="alert">{error}</div>}
-    {result && <section className="panel findings"><div className="panel-heading"><h2><span>03</span> Detection review</h2>
+    {result && <section className="panel findings"><div className="panel-heading"><h2>Detected Entities</h2>
       <span className="hint">{result.entities.length} entities · {categories.size} categories</span></div>
       {result.entities.length === 0 ? <p>No entities detected. This does not guarantee the text is free of personal information.</p> : <>
         <div className="categories" aria-label="Category summary">{Array.from(categories).map(([label, total]) =>
@@ -161,7 +152,31 @@ export default function App() {
     <div id="document-panel" role="tabpanel" aria-labelledby="document-tab" hidden={mode !== 'document'}>
       <DocumentUpload />
     </div>
-    <footer><span>CSC413 / PII REDACTION</span><span>FastAPI + DistilBERT · Experimental research prototype</span></footer>
+    <section className="supplementary" aria-label="Information and limitations">
+      <aside className="privacy">Automated redaction may miss sensitive information. <strong>Review results before sharing.</strong></aside>
+      <div className="info-panels">
+    <details className="privacy-details">
+      <summary>Privacy &amp; limitations</summary>
+      <p>Submitted text and documents are sent to the configured API for processing. This interface does not log or persist your content; server logging and retention depend on your setup. Use synthetic content for demos.</p>
+      <p>Uploads may use temporary server storage. Clearing a file does not guarantee secure memory or disk erasure. Copying puts the redacted text on your system clipboard; downloads are saved by your browser.</p>
+      <p>This is an experimental tool, not guaranteed anonymization. No detections does not mean a document is free of personal information. Review original and redacted versions before sharing.</p>
+      <p>PDF redaction removes whole words when partly detected. Image-only pages are rejected, and images alongside text or vector shapes are not analyzed. DOCX and OCR are not supported. PDF output removes metadata and may invalidate digital signatures or change complex layouts.</p>
+    </details>
+        <details className="model-details">
+          <summary>Model details</summary>
+          <dl className="model-facts">
+            <div><dt>Model</dt><dd>DistilBERT v2</dd></div>
+            <div><dt>Task</dt><dd>BIO token classification</dd></div>
+            <div><dt>PII categories</dt><dd>19</dd></div>
+            <div><dt>Exact-span F1</dt><dd>91.12%</dd></div>
+            <div><dt>Precision</dt><dd>89.81%</dd></div>
+            <div><dt>Recall</dt><dd>92.46%</dd></div>
+          </dl>
+          <p>Metrics are from 1,500 held-out synthetic English examples using exact character-span and label matching. Performance on other documents may differ.</p>
+        </details>
+      </div>
+    </section>
+    <footer><span>PII Redaction</span><span>DistilBERT · FastAPI · React</span></footer>
   </main>;
 }
 

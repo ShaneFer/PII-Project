@@ -11,9 +11,18 @@ beforeEach(() => {
     ? Promise.resolve(new Response('{"status":"ready"}')) : post(url, init)));
 });
 const input = () => screen.getByRole('textbox', { name: 'Text to redact' });
-const redact = () => screen.getByRole('button', { name: /Redact information/ });
+const redact = () => screen.getByRole('button', { name: /Redact Text/ });
 
 describe('redaction interface', () => {
+  it('uses product-focused copy and keeps model information behind a disclosure', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Personal Information Redaction' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Input Text' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Redacted Output' })).toBeInTheDocument();
+    expect(screen.queryByText('Share the message.')).not.toBeInTheDocument();
+    expect(screen.getByText('Model details')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/ShaneFer/PII-Project');
+  });
   it('switches mode tabs by keyboard and preserves the text draft', async () => {
     render(<App />);
     fireEvent.change(input(), { target: { value: 'draft' } });
