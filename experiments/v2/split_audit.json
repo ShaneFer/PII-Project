@@ -1,0 +1,43 @@
+{
+  "statistics": {
+    "train": {
+      "records": 20000,
+      "entities": 162550,
+      "median_characters": 330.0,
+      "categories": 19
+    },
+    "validation": {
+      "records": 1000,
+      "entities": 7860,
+      "median_characters": 319.5,
+      "categories": 19
+    },
+    "test": {
+      "records": 1500,
+      "entities": 12335,
+      "median_characters": 337.5,
+      "categories": 19
+    }
+  },
+  "validation_against_train": {
+    "records": 1000,
+    "normalized_matches": 0,
+    "masked_matches": 0,
+    "eligible_for_five_grams": 1000,
+    "jaccard_at_least_0_8": 0
+  },
+  "test_against_train": {
+    "records": 1500,
+    "normalized_matches": 0,
+    "masked_matches": 0,
+    "eligible_for_five_grams": 1500,
+    "jaccard_at_least_0_8": 0
+  },
+  "test_against_validation": {
+    "records": 1500,
+    "normalized_matches": 0,
+    "masked_matches": 0,
+    "eligible_for_five_grams": 1500,
+    "jaccard_at_least_0_8": 0
+  }
+}

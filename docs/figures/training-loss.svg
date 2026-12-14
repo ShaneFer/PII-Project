@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 428" role="img" aria-labelledby="title desc">
+<title id="title">DistilBERT v2 loss by optimizer step</title>
+<desc id="desc">Training loss fell from 0.1702 to 0.0435 over 25 logged intervals. Two gold markers show the epoch-end validation losses.</desc>
+<rect width="960" height="428" rx="16" fill="#f6f8f5"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#244738" font-size="16">
+<text x="36" y="44" font-size="23" font-weight="bold">Token classification loss</text>
+<path d="M510 39h35" stroke="#20694b" stroke-width="4"/>
+<text x="556" y="44">Training (100 steps)</text>
+<circle cx="746" cy="38" r="6" fill="#af5918"/>
+<text x="760" y="44">Validation</text>
+<path d="M92 350.0h800" stroke="#cad9ce"/>
+<text x="73" y="356.0" text-anchor="end">0.00</text>
+<path d="M92 294.0h800" stroke="#cad9ce"/>
+<text x="73" y="300.0" text-anchor="end">0.04</text>
+<path d="M92 238.0h800" stroke="#cad9ce"/>
+<text x="73" y="244.0" text-anchor="end">0.08</text>
+<path d="M92 182.0h800" stroke="#cad9ce"/>
+<text x="73" y="188.0" text-anchor="end">0.12</text>
+<path d="M92 126.0h800" stroke="#cad9ce"/>
+<text x="73" y="132.0" text-anchor="end">0.16</text>
+<path d="M92 70.0h800" stroke="#cad9ce"/>
+<text x="73" y="76.0" text-anchor="end">0.20</text>
+<text x="92.0" y="377" text-anchor="middle">0</text>
+<text x="252.0" y="377" text-anchor="middle">500</text>
+<text x="412.0" y="377" text-anchor="middle">1,000</text>
+<text x="572.0" y="377" text-anchor="middle">1,500</text>
+<text x="732.0" y="377" text-anchor="middle">2,000</text>
+<text x="892.0" y="377" text-anchor="middle">2,500</text>
+<text x="492" y="408" text-anchor="middle">Optimizer step</text>
+<polyline points="124.0,111.7 156.0,156.9 188.0,195.0 220.0,221.5 252.0,238.3 284.0,251.2 316.0,256.1 348.0,259.0 380.0,260.0 412.0,267.4 444.0,267.4 476.0,273.3 508.0,271.6 540.0,282.7 572.0,281.5 604.0,286.3 636.0,284.8 668.0,281.0 700.0,285.5 732.0,284.9 764.0,287.4 796.0,289.4 828.0,288.7 860.0,292.0 892.0,289.1" fill="none" stroke="#20694b" stroke-width="3"/>
+<circle cx="124.0" cy="111.7" r="4" fill="#20694b"/>
+<circle cx="156.0" cy="156.9" r="4" fill="#20694b"/>
+<circle cx="188.0" cy="195.0" r="4" fill="#20694b"/>
+<circle cx="220.0" cy="221.5" r="4" fill="#20694b"/>
+<circle cx="252.0" cy="238.3" r="4" fill="#20694b"/>
+<circle cx="284.0" cy="251.2" r="4" fill="#20694b"/>
+<circle cx="316.0" cy="256.1" r="4" fill="#20694b"/>
+<circle cx="348.0" cy="259.0" r="4" fill="#20694b"/>
+<circle cx="380.0" cy="260.0" r="4" fill="#20694b"/>
+<circle cx="412.0" cy="267.4" r="4" fill="#20694b"/>
+<circle cx="444.0" cy="267.4" r="4" fill="#20694b"/>
+<circle cx="476.0" cy="273.3" r="4" fill="#20694b"/>
+<circle cx="508.0" cy="271.6" r="4" fill="#20694b"/>
+<circle cx="540.0" cy="282.7" r="4" fill="#20694b"/>
+<circle cx="572.0" cy="281.5" r="4" fill="#20694b"/>
+<circle cx="604.0" cy="286.3" r="4" fill="#20694b"/>
+<circle cx="636.0" cy="284.8" r="4" fill="#20694b"/>
+<circle cx="668.0" cy="281.0" r="4" fill="#20694b"/>
+<circle cx="700.0" cy="285.5" r="4" fill="#20694b"/>
+<circle cx="732.0" cy="284.9" r="4" fill="#20694b"/>
+<circle cx="764.0" cy="287.4" r="4" fill="#20694b"/>
+<circle cx="796.0" cy="289.4" r="4" fill="#20694b"/>
+<circle cx="828.0" cy="288.7" r="4" fill="#20694b"/>
+<circle cx="860.0" cy="292.0" r="4" fill="#20694b"/>
+<circle cx="892.0" cy="289.1" r="4" fill="#20694b"/>
+<circle cx="492.0" cy="285.5" r="6" stroke="white" stroke-width="2" fill="#af5918"/>
+<text x="492.0" y="311.5" text-anchor="middle" fill="#91420c">0.0460</text>
+<circle cx="892.0" cy="292.0" r="6" stroke="white" stroke-width="2" fill="#af5918"/>
+<text x="892.0" y="318.0" text-anchor="middle" fill="#91420c">0.0414</text>
+</g></svg>

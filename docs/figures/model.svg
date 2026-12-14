@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 438" role="img" aria-labelledby="title desc">
+  <title id="title">DistilBERT v2 token classification</title>
+  <desc id="desc">WordPiece offsets map predictions back to the original string. Six transformer blocks produce one 768-dimensional vector per token. A linear classifier scores 39 BIO tags. Overlapping predictions are reconciled before decoding.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#4b735d"/></marker>
+    <style>text{font-family:"Segoe UI",Arial,sans-serif;font-size:16px;fill:#385646}.heading{font-size:19px;font-weight:700;fill:#183f2e}.step{fill:#fff;stroke:#c3d4c6}.line{fill:none;stroke:#4b735d;stroke-width:2;marker-end:url(#arrow)}</style>
+  </defs>
+  <rect width="1024" height="438" rx="16" fill="#f5f8f4"/>
+  <g class="step">
+    <rect x="24" y="30" width="260" height="128" rx="10"/>
+    <rect x="24" y="201" width="260" height="128" rx="10"/>
+    <rect x="340" y="28" width="334" height="302" rx="12" fill="#e4efe5"/>
+    <rect x="360" y="83" width="294" height="96" rx="8"/>
+    <rect x="360" y="205" width="294" height="104" rx="8"/>
+    <rect x="730" y="30" width="270" height="128" rx="10"/>
+    <rect x="730" y="201" width="270" height="128" rx="10"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="154" y="67" class="heading">WordPiece tokenizer</text>
+    <text x="154" y="101">Token IDs and attention mask</text>
+    <text x="154" y="128">Up to 512 tokens per window</text>
+    <text x="154" y="237" class="heading">Embeddings</text>
+    <text x="154" y="270">Token + position</text>
+    <text x="154" y="297">Layer norm and dropout</text>
+    <text x="507" y="62" class="heading">6 transformer blocks</text>
+    <text x="507" y="121" class="heading">Self-attention · 12 heads</text>
+    <text x="507" y="152">Residual sum and layer norm</text>
+    <text x="507" y="235" class="heading">Feed-forward · GELU</text>
+    <text x="507" y="262">768 → 3,072 → 768</text>
+    <text x="507" y="288">Residual sum and layer norm</text>
+    <text x="865" y="67" class="heading">Token classifier</text>
+    <text x="865" y="100">Dropout and linear projection</text>
+    <text x="865" y="128">768 → 39 logits per token</text>
+    <text x="865" y="237" class="heading">Span reconstruction</text>
+    <text x="865" y="270">Softmax and highest score</text>
+    <text x="865" y="297">Resolve windows, decode BIO</text>
+    <text x="507" y="384">Original character offsets</text>
+  </g>
+  <path class="line" d="M154 158v41"/><path class="line" d="M284 265h54"/>
+  <path class="line" d="M507 179v24"/><path class="line" d="M674 94h54"/>
+  <path class="line" d="M865 158v41"/>
+  <path class="line" stroke-dasharray="6 5" d="M284 94h25v310h556v-73"/>
+</svg>

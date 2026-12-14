@@ -1,0 +1,212 @@
+{
+  "examples": 1500,
+  "metric": "exact character span and label",
+  "coverage": {
+    "characters": {
+      "annotated": 124107,
+      "predicted": 13979,
+      "covered": 13839,
+      "recall": 0.11150861756387634,
+      "precision": 0.9899849774661993
+    },
+    "entities": {
+      "total": 12335,
+      "fully_covered": 870,
+      "full_rate": 0.07053100932306446,
+      "exact": 867,
+      "wrong_label": 0,
+      "other_full": 3,
+      "partial": 6,
+      "uncovered": 11459
+    },
+    "documents": {
+      "annotated": 1500,
+      "complete": 0,
+      "complete_rate": 0.0
+    }
+  },
+  "micro": {
+    "precision": 0.9818799546998868,
+    "recall": 0.07028779894608837,
+    "f1": 0.13118474807081254,
+    "tp": 867,
+    "fp": 16,
+    "fn": 11468,
+    "support": 12335
+  },
+  "per_category": {
+    "AGE": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 569,
+      "support": 569
+    },
+    "BUILDINGNUM": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 578,
+      "support": 578
+    },
+    "CITY": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 839,
+      "support": 839
+    },
+    "CREDITCARDNUMBER": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 366,
+      "support": 366
+    },
+    "DATE": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1494,
+      "support": 1494
+    },
+    "DRIVERLICENSENUM": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 347,
+      "support": 347
+    },
+    "EMAIL": {
+      "precision": 0.9818799546998868,
+      "recall": 0.965478841870824,
+      "f1": 0.9736103312745649,
+      "tp": 867,
+      "fp": 16,
+      "fn": 31,
+      "support": 898
+    },
+    "GENDER": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 354,
+      "support": 354
+    },
+    "GIVENNAME": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1505,
+      "support": 1505
+    },
+    "IDCARDNUM": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 391,
+      "support": 391
+    },
+    "PASSPORTNUM": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 274,
+      "support": 274
+    },
+    "SEX": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 237,
+      "support": 237
+    },
+    "SOCIALNUM": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 262,
+      "support": 262
+    },
+    "STREET": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 618,
+      "support": 618
+    },
+    "SURNAME": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1288,
+      "support": 1288
+    },
+    "TAXNUM": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 293,
+      "support": 293
+    },
+    "TELEPHONENUM": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 687,
+      "support": 687
+    },
+    "TITLE": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 820,
+      "support": 820
+    },
+    "ZIPCODE": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 515,
+      "support": 515
+    }
+  },
+  "backend": "regex",
+  "data_sha256": "6d8759e744bce84bbabe2509b25d1d70ea4b2a97014cb57658ff2985f3d8d759"
+}

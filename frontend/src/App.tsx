@@ -93,13 +93,17 @@ export default function App() {
   const chars = result ? codePoints(result.original) : [];
 
   return <main>
-    <header><a className="brand" href="./"><span className="brand-icon" aria-hidden="true">▦</span> PII Redaction</a>
+    <header>
+      <a className="brand" href="./">
+        <img src={`${import.meta.env.BASE_URL}redaction.svg`} width="32" height="32" alt="" />
+        PII Redaction
+      </a>
       <div className="connection"><span className={health === 'Service connected' ? 'dot ready' : 'dot'} />
         <span role="status">{health}</span><button className="text-button" onClick={() => setHealthAttempt(v => v + 1)}>Recheck</button>
         <a className="repo-link" href="https://github.com/ShaneFer/PII-Project" target="_blank" rel="noopener noreferrer">GitHub</a></div>
     </header>
     <section className="intro">
-      <h1>Personal Information Redaction</h1>
+      <h1>Personal Information Redaction Tool</h1>
       <p>Detect and redact sensitive information in text and documents using a fine-tuned DistilBERT model.</p>
     </section>
     <div className="mode-tabs" role="tablist" aria-label="Redaction mode">
@@ -155,13 +159,14 @@ export default function App() {
     <section className="supplementary" aria-label="Information and limitations">
       <aside className="privacy">Automated redaction may miss sensitive information. <strong>Review results before sharing.</strong></aside>
       <div className="info-panels">
-    <details className="privacy-details">
-      <summary>Privacy &amp; limitations</summary>
-      <p>Submitted text and documents are sent to the configured API for processing. This interface does not log or persist your content; server logging and retention depend on your setup. Use synthetic content for demos.</p>
-      <p>Uploads may use temporary server storage. Clearing a file does not guarantee secure memory or disk erasure. Copying puts the redacted text on your system clipboard; downloads are saved by your browser.</p>
-      <p>This is an experimental tool, not guaranteed anonymization. No detections does not mean a document is free of personal information. Review original and redacted versions before sharing.</p>
-      <p>PDF redaction removes whole words when partly detected. Image-only pages are rejected, and images alongside text or vector shapes are not analyzed. DOCX and OCR are not supported. PDF output removes metadata and may invalidate digital signatures or change complex layouts.</p>
-    </details>
+        <details className="privacy-details">
+          <summary>Privacy &amp; limitations</summary>
+          <p>Submitted text and documents are processed by the application's FastAPI backend using DistilBERT. When running locally, processing takes place on your computer. No external AI APIs are required.</p>
+          <p>This interface does not log or persist your content. Server logging and retention depend on your setup. Use synthetic content for demos.</p>
+          <p>Uploads may use temporary server storage. Clearing a file does not guarantee secure memory or disk erasure. Copying puts the redacted text on your system clipboard. Downloads are saved by your browser.</p>
+          <p>This is an experimental tool, not guaranteed anonymization. No detections does not mean a document is free of personal information. Review original and redacted versions before sharing.</p>
+          <p>PDF redaction removes whole words when partly detected. Image-only pages are rejected, and images alongside text or vector shapes are not analyzed. DOCX and OCR are not supported. PDF output removes metadata and may invalidate digital signatures or change complex layouts.</p>
+        </details>
         <details className="model-details">
           <summary>Model details</summary>
           <dl className="model-facts">
@@ -172,7 +177,8 @@ export default function App() {
             <div><dt>Precision</dt><dd>89.81%</dd></div>
             <div><dt>Recall</dt><dd>92.46%</dd></div>
           </dl>
-          <p>Metrics are from 1,500 held-out synthetic English examples using exact character-span and label matching. Performance on other documents may differ.</p>
+          <p>Trained on approximately 20,000 synthetic English examples and evaluated on 1,500 held-out test examples containing 12,335 annotated PII entities. Performance is measured using exact character-span and entity-label matching.</p>
+          <p>These metrics reflect performance on the synthetic test set. Results on real-world documents may differ.</p>
         </details>
       </div>
     </section>

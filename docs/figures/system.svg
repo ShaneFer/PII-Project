@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 388" role="img" aria-labelledby="title desc">
+<title id="title">From browser input to redacted output</title>
+<desc id="desc">The React browser sends text or a document to FastAPI. Text, UTF-8 files and extracted PDF words share the local model. Predicted spans drive text replacements or PDF word redactions. The browser receives JSON or a downloadable file.</desc>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#517661"/></marker>
+  <style>text{font:16px "Segoe UI",Arial,sans-serif;fill:#385646;text-anchor:middle}.h{font-size:19px;font-weight:700;fill:#153b29}.k{font-size:13px;letter-spacing:2px;font-weight:bold;fill:#526b59}.arrow{stroke:#517661;stroke-width:2;marker-end:url(#a);fill:none}</style>
+</defs>
+<rect width="1040" height="388" rx="14" fill="#f5f8f4"/>
+<rect x="284" y="14" width="738" height="360" rx="12" fill="#e4efe5"/>
+<text x="131" y="47" class="k">BROWSER</text><text x="653" y="47" class="k">FASTAPI BACKEND</text>
+<g fill="white" stroke="#bdcfbf">
+  <rect x="20" y="71" width="222" height="242" rx="10"/>
+  <rect x="309" y="71" width="238" height="101" rx="10"/>
+  <rect x="309" y="212" width="238" height="101" rx="10"/>
+  <rect x="798" y="71" width="202" height="242" rx="10"/>
+</g>
+<rect x="586" y="71" width="173" height="242" fill="#214e3c" rx="10"/>
+<text x="131" y="130" class="h">React + TypeScript</text>
+<text x="131" y="169">Paste text or upload</text><text x="131" y="195">a PDF or TXT file</text>
+<text x="131" y="237">Review, copy or</text><text x="131" y="261">download the result</text>
+<text x="428" y="112" class="h">POST /redact</text><text x="428" y="142">Original Unicode text</text>
+<text x="428" y="253" class="h">POST /redact/file</text><text x="428" y="283">Read TXT or map PDF words</text>
+<g style="text-anchor:middle">
+  <text x="672" y="136" class="h" style="fill:white">DistilBERT</text>
+  <text x="672" y="173" style="fill:#e0f0dc">Local weights</text>
+  <text x="672" y="198" style="fill:#e0f0dc">CPU inference</text>
+  <text x="672" y="242" style="fill:white">Labeled spans</text>
+</g>
+<text x="899" y="130" class="h">Redaction</text>
+<text x="899" y="170">Replace text spans</text><text x="899" y="195">with category tags</text>
+<text x="899" y="237">Apply and verify</text><text x="899" y="262">PDF word boxes</text>
+<path class="arrow" d="M242 122h65"/><path class="arrow" d="M242 262h65"/>
+<path class="arrow" d="M547 122h37"/><path class="arrow" d="M547 262h37"/>
+<path class="arrow" d="M759 192h37"/>
+<path class="arrow" d="M899 313v43H131v-41"/>
+<text x="522" y="345">JSON with entity offsets or redacted file bytes</text>
+</svg>

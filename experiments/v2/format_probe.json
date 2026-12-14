@@ -1,0 +1,110 @@
+{
+  "sentence": {
+    "examples": 8,
+    "micro": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 32,
+      "fp": 0,
+      "fn": 0,
+      "support": 32
+    },
+    "coverage": {
+      "characters": {
+        "annotated": 332,
+        "predicted": 332,
+        "covered": 332,
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      "entities": {
+        "total": 32,
+        "fully_covered": 32,
+        "full_rate": 1.0,
+        "exact": 32,
+        "wrong_label": 0,
+        "other_full": 0,
+        "partial": 0,
+        "uncovered": 0
+      },
+      "documents": {
+        "annotated": 8,
+        "complete": 8,
+        "complete_rate": 1.0
+      }
+    }
+  },
+  "fields": {
+    "examples": 8,
+    "micro": {
+      "precision": 0.90625,
+      "recall": 0.90625,
+      "f1": 0.90625,
+      "tp": 29,
+      "fp": 3,
+      "fn": 3,
+      "support": 32
+    },
+    "coverage": {
+      "characters": {
+        "annotated": 332,
+        "predicted": 332,
+        "covered": 332,
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      "entities": {
+        "total": 32,
+        "fully_covered": 32,
+        "full_rate": 1.0,
+        "exact": 29,
+        "wrong_label": 3,
+        "other_full": 0,
+        "partial": 0,
+        "uncovered": 0
+      },
+      "documents": {
+        "annotated": 8,
+        "complete": 8,
+        "complete_rate": 1.0
+      }
+    }
+  },
+  "pipe": {
+    "examples": 8,
+    "micro": {
+      "precision": 0.7666666666666667,
+      "recall": 0.71875,
+      "f1": 0.7419354838709677,
+      "tp": 23,
+      "fp": 7,
+      "fn": 9,
+      "support": 32
+    },
+    "coverage": {
+      "characters": {
+        "annotated": 332,
+        "predicted": 323,
+        "covered": 323,
+        "recall": 0.9728915662650602,
+        "precision": 1.0
+      },
+      "entities": {
+        "total": 32,
+        "fully_covered": 30,
+        "full_rate": 0.9375,
+        "exact": 23,
+        "wrong_label": 7,
+        "other_full": 0,
+        "partial": 0,
+        "uncovered": 2
+      },
+      "documents": {
+        "annotated": 8,
+        "complete": 6,
+        "complete_rate": 0.75
+      }
+    }
+  }
+}

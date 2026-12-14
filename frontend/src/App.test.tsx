@@ -14,14 +14,31 @@ const input = () => screen.getByRole('textbox', { name: 'Text to redact' });
 const redact = () => screen.getByRole('button', { name: /Redact Text/ });
 
 describe('redaction interface', () => {
-  it('uses product-focused copy and keeps model information behind a disclosure', () => {
+  it('identifies the tool and keeps both text panels visible', async () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Personal Information Redaction' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'PII Redaction' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Personal Information Redaction Tool' })).toBeVisible();
+    expect(screen.getByText('Detect and redact sensitive information in text and documents using a fine-tuned DistilBERT model.')).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Input Text' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Redacted Output' })).toBeInTheDocument();
     expect(screen.queryByText('Share the message.')).not.toBeInTheDocument();
-    expect(screen.getByText('Model details')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/ShaneFer/PII-Project');
+    await screen.findByText('Service connected');
+  });
+  it('explains where processing happens and distinguishes training from synthetic test results', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const processing = screen.getByText(/FastAPI backend using DistilBERT/);
+    const model = screen.getByText('DistilBERT v2');
+    expect(processing).not.toBeVisible();
+    expect(model).not.toBeVisible();
+    await user.click(screen.getByText('Privacy & limitations'));
+    expect(processing).toBeVisible();
+    expect(processing).toHaveTextContent('When running locally, processing takes place on your computer. No external AI APIs are required.');
+    await user.click(screen.getByText('Model details'));
+    expect(model).toBeVisible();
+    expect(screen.getByText(/20,000 synthetic English examples/)).toHaveTextContent('1,500 held-out test examples containing 12,335 annotated PII entities');
+    expect(screen.getByText(/synthetic test set/)).toHaveTextContent('Results on real-world documents may differ.');
   });
   it('switches mode tabs by keyboard and preserves the text draft', async () => {
     render(<App />);

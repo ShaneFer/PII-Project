@@ -75,7 +75,7 @@ class Redactor:
 
         path = Path(model_dir)
         if not path.is_dir():
-            raise FileNotFoundError(f"Model directory missing: {path}. See README Colab export.")
+            raise FileNotFoundError(f"Model directory missing: {path}. See INSTALL.md for checkpoint setup.")
         self.tokenizer = AutoTokenizer.from_pretrained(path, use_fast=True, local_files_only=True)
         if not self.tokenizer.is_fast:
             raise ValueError("A fast tokenizer is required for character offsets")

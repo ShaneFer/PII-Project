@@ -36,7 +36,7 @@ def create_app(predictor=None) -> FastAPI:
         yield
         del app.state.predictor
 
-    app = FastAPI(title="CSC413 PII Redaction", lifespan=lifespan)
+    app = FastAPI(title="PII Redaction API", lifespan=lifespan)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request, exc):
