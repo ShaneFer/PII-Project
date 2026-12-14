@@ -119,7 +119,7 @@ The diagnostic shows sensitivity to formatting for these contacts. Eight repeate
 
 Imagine sharing a redacted case note with a research team. A location left beside a date or unusual occupation could identify a person even after names disappear. Unannotated clues remain invisible to every coverage metric. Over-redaction can also distort the meaning of a record. Compare both versions and restrict access to originals, previews and downloaded copies.
 
-- The evaluation covers synthetic English text. Shared templates could inflate performance. The [split safeguards](training.md#data-and-preprocessing) check normalized duplicates, while near-duplicate templates and performance across languages, naming conventions and institutions remain unmeasured.
+- The evaluation covers synthetic English text. The [overlap audit](#split-overlap) found no cross-split matches under its three checks, but similar templates below the threshold could still inflate performance. Performance across languages, naming conventions and institutions remains unmeasured.
 - The application sends inputs to FastAPI. Inference runs where that service is hosted. Temporary upload storage, server logs, the clipboard and browser downloads can retain information. Clearing the interface does not guarantee erasure.
 - PDF processing maps detected text to entire words. It checks the selected boxes for remaining text and scrubs metadata. Images alongside text and vector artwork can still contain personal information. Image-only pages are rejected. Complex layouts, reading order and digital signatures can change.
 
