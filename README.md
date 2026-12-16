@@ -10,7 +10,7 @@ Find and redact personal information in English text, searchable PDFs and UTF-8 
 
 ## Run the application
 
-Use **64-bit Python 3.11 or newer** with pip and venv. Python 3.12 is recommended. The first launch needs internet access to install Python packages. The [trained v2 model](checkpoint/v2/) and [built web interface](frontend/bundle/) are in this repository. No Node.js, GPU, dataset, model account or training step is required.
+Use **64-bit Python 3.11 or newer** with pip and venv. The first launch needs internet access to install Python packages. The [trained v2 model](checkpoint/v2/) and [built web interface](frontend/bundle/) are in this repository. No Node.js, GPU, dataset, model account or training step is required.
 
 1. Choose **Code → Download ZIP** on GitHub and extract the entire folder, or clone the repository with Git.
 2. Open a terminal in the folder containing `run.py` and run one command.
@@ -138,4 +138,4 @@ A missed location combined with a date could identify someone in a shared report
 
 ## Author
 
-**Shane Fernando** developed this project independently at the University of Toronto for CSC413. Work included dataset preparation, model training and evaluation, the inference and document pipelines, the API, the web interface and automated testing.
+**Shane Fernando** developed this project independently. Work included dataset preparation, model training and evaluation, the inference and document pipelines, the API, the web interface and automated testing.
