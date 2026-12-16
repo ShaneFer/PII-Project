@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from pii_redaction.checkpoint import CHECKPOINT
 from pii_redaction.evaluate import evaluate
 from pii_redaction.inference import Redactor
 
@@ -29,7 +30,7 @@ def contacts(template):
 
 
 if __name__ == "__main__":
-    model = Redactor("models/pii-distilbert-v2")
+    model = Redactor(CHECKPOINT)
     results = {}
     for style, template in FORMATS.items():
         report = evaluate(contacts(template), model.predict)

@@ -1,0 +1,4 @@
+# Preserve the exact bytes checked by the model manifest, even on Windows.
+checkpoint/v2/* -text
+checkpoint/v2/*.safetensors binary
+frontend/bundle/** -text linguist-generated=true

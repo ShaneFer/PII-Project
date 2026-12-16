@@ -13,6 +13,8 @@ From this directory with Node.js 22.12+ and FastAPI running on port 8000, run `n
 
 ## Build and routing
 
+The repository launcher serves [bundle](bundle/) alongside FastAPI at `127.0.0.1:5173`. After editing the interface, run `npm run build:bundle` with the default `/api` base URL and include the updated bundle in the same commit. CI compares it against a clean build. [React license notices](licenses/) accompany the compiled files.
+
 Run `npm test` for Vitest and `npm run build` to type-check and bundle into `dist/`. The development proxy does not ship in the bundle. Serve the static files and forward `/api/*` to FastAPI with the prefix stripped.
 
 Alternatively, set `VITE_API_BASE_URL` at build time and rebuild. Cross-origin deployment requires a suitable CORS configuration, including exposure of the two count headers for document summaries. The backend defaults to same-origin access. Keep model paths, weights and credentials out of public assets and `VITE_` variables.

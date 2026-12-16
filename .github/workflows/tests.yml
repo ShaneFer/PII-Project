@@ -36,3 +36,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          VITE_API_BASE_URL: /api
+      - name: Check the interface served by run.py
+        run: diff -r --strip-trailing-cr bundle dist

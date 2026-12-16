@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from .checkpoint import CHECKPOINT, verify_checkpoint
 from .inference import Redactor, Span
 
 
@@ -132,7 +133,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
     parser.add_argument("--backend", choices=["model", "regex"], default="model")
-    parser.add_argument("--model-dir", type=Path, default=Path("models/pii-distilbert-v2"))
+    parser.add_argument("--model-dir", type=Path, default=CHECKPOINT)
     parser.add_argument("--examples", nargs="+", type=int, default=[],
                         help="Include offsets and labels for selected one-based records")
     parser.add_argument("--output", type=Path, help="Write JSON to a file instead of stdout")
@@ -150,6 +151,8 @@ def main():
     if args.backend == "model" and weights.is_file():
         with weights.open("rb") as saved:
             report["weights_sha256"] = hashlib.file_digest(saved, "sha256").hexdigest()
+    elif args.backend == "model" and args.model_dir.resolve() == CHECKPOINT:
+        report["checkpoint_sha256"] = verify_checkpoint()
     output = json.dumps(report, indent=2)
     if args.output:
         args.output.write_text(output + "\n", encoding="utf-8")

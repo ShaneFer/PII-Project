@@ -1,6 +1,29 @@
 # Run the redaction application
 
-Use Python 3.11 or later and Node.js 22.12 or later with npm. Commands below use Windows PowerShell. On macOS or Linux, replace `.\.venv\Scripts\python.exe` with `.venv/bin/python`. Run commands from the repository root unless indicated.
+## Quick start from GitHub
+
+Download and fully extract the repository or clone it. Use a writable folder and 64-bit Python 3.11 or newer with pip and venv. Python 3.12 is recommended.
+
+```powershell
+git clone https://github.com/ShaneFer/PII-Project.git
+cd PII-Project
+python run.py
+```
+
+If you downloaded the ZIP, run only the last command in the folder containing `run.py`. Use `python3 run.py` on macOS or Linux. No PowerShell script execution permission is needed.
+
+The first launch installs Python dependencies in `.venv`. The model, tokenizer and interface are included. Wait for **Application startup complete**, then open [the app](http://127.0.0.1:5173/). Check [API readiness](http://127.0.0.1:5173/api/health) if the page cannot connect. Try an invented name and email, then a UTF-8 TXT file or searchable PDF. Press Ctrl+C to stop both services. Subsequent launches reuse the environment.
+
+### Troubleshooting
+
+- If port 5173 is busy, use `python run.py --port 5174` and open the URL printed in the terminal.
+- If installing packages fails, check your Python version, internet access and available disk space, then run `python run.py --reinstall`. On Linux, install the matching Python venv package if your system omits it.
+- If verification fails, restore the entire [checkpoint/v2](checkpoint/v2/) folder from the same checkout. The [manifest](checkpoint/v2/sha256.json) covers all five weight files, the weight index, tokenizer and config. Keep those files together.
+- For missing Windows runtime DLLs, check the [Microsoft Visual C++ x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170).
+
+## Optional developer setup
+
+To rebuild the React interface and run both test suites, install Node.js 22.12+ with npm. Run `.\setup.ps1` and then `.\run.ps1` in PowerShell. On macOS or Linux run `python3 scripts/setup_app.py` and `.venv/bin/python -m scripts.serve`. The following steps cover manual development with live reload.
 
 ## 1. Install the backend
 
@@ -15,7 +38,7 @@ If you already have a checkout, skip the first two commands. The [Python package
 
 ## 2. Choose a checkpoint
 
-The repository excludes weights and data. There is no public v2 download configured. If you only need to test the software, skip to [testing](#testing).
+The app defaults to [checkpoint/v2](checkpoint/v2/). No separate checkpoint installation is required. The optional steps below apply to the historical single-file export or to a new training run. The installer places the historical copy in `models/pii-distilbert-v2`. To use that copy in development, select its path in step 3.
 
 **Original v2 export.** If you have access to the recorded run, install its notebook ZIP or use the extracted `model` directory as the source. Substitute your actual path.
 
@@ -37,7 +60,7 @@ If an authorized Hugging Face repository supplies those same six files at its ro
 
 ## 3. Run FastAPI
 
-The default is `models/pii-distilbert-v2`. To change it for the current terminal, set `$env:PII_MODEL_DIR = (Resolve-Path 'path/to/model').Path` before startup. Restart the backend after changing models. The interface's model details describe the recorded v2 experiment even if you select another checkpoint.
+The default is `checkpoint/v2`. To change it for the current terminal, set `$env:PII_MODEL_DIR = (Resolve-Path 'path/to/model').Path` before startup. Restart the backend after changing models. The interface's model details describe the recorded v2 experiment even if you select another checkpoint.
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn pii_redaction.api:app --host 127.0.0.1 --port 8000
@@ -59,6 +82,8 @@ Open the URL Vite prints, usually [127.0.0.1:5173](http://127.0.0.1:5173/). Sele
 
 ## API and limits
 
+The routes below use the development API on port 8000. For `run.py`, prefix each route with `/api` and use port 5173.
+
 | Route | Input | Response |
 |---|---|---|
 | `GET /health` | None | Readiness JSON |
@@ -76,7 +101,7 @@ Files have a 250,000-character limit and PDFs a 100-page limit. Encrypted or ima
 
 ## Testing
 
-No trained weights, remote API or test dataset are required. Backend integration tests build a tiny local model. Frontend tests simulate network and clipboard behavior.
+The backend tests verify the bundled model and run one synthetic example through the application. Other integration tests build a tiny local model. No remote API or test dataset is required. Frontend tests simulate network and clipboard behavior.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q

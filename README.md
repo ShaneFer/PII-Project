@@ -8,20 +8,22 @@ Find and redact personal information in English text, searchable PDFs and UTF-8 
 
 *Text review with a synthetic itinerary and real v2 predictions. [See the document comparison and download view](docs/screenshots/document.png).*
 
-## Run locally
+## Run the application
 
-Use Python 3.11+ and Node.js 22.12+. The application requires a trained checkpoint. **Weights and datasets are excluded from Git.** The [installation guide](INSTALL.md) covers installing a verified export, training your own model and running tests without weights.
+Use **64-bit Python 3.11 or newer** with pip and venv. Python 3.12 is recommended. The first launch needs internet access to install Python packages. The [trained v2 model](checkpoint/v2/) and [built web interface](frontend/bundle/) are in this repository. No Node.js, GPU, dataset, model account or training step is required.
 
-From the repository root in PowerShell, with v2 already in `models/pii-distilbert-v2`:
+1. Choose **Code → Download ZIP** on GitHub and extract the entire folder, or clone the repository with Git.
+2. Open a terminal in the folder containing `run.py` and run one command.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
-.\.venv\Scripts\python.exe scripts/install_model.py --verify
-.\.venv\Scripts\python.exe -m uvicorn pii_redaction.api:app --host 127.0.0.1 --port 8000
-```
+   | Platform | Command |
+   |---|---|
+   | Windows | `python run.py` |
+   | macOS or Linux | `python3 run.py` |
 
-In a second terminal, run `cd frontend`, `npm ci`, then `npm run dev`. Open [the local app](http://127.0.0.1:5173/) and check for **Service connected**.
+3. Wait for **Application startup complete**, then open **[http://127.0.0.1:5173](http://127.0.0.1:5173/)**. Keep the terminal open during use.
+4. Try `Contact Alex Smith at alex@example.com.` and click **Redact Text**. The expected output is `Contact [GIVENNAME] [SURNAME] at [EMAIL].`
+
+Press **Ctrl+C** to stop. Run the same command to restart offline. The launcher creates a project-local `.venv`, verifies the bundled model and serves the interface and API together. [Troubleshooting, development setup and tests](INSTALL.md).
 
 ## How it works
 
@@ -31,8 +33,7 @@ The [React and TypeScript interface](frontend/README.md) sends requests to [Fast
 
 *Figure 1. The backend performs inference wherever it runs. Only a local backend keeps processing on your machine.*
 
-<details>
-<summary><strong>Model architecture and parameter count</strong></summary>
+## Model architecture and parameter count
 
 The [model](docs/training.md) has **66,392,871 parameters** across embeddings (23,835,648), six transformer blocks (42,527,232) and a 39-label classifier (29,991). Each token receives a beginning, inside or outside label. The decoder uses character offsets to reconstruct entities across overlapping windows.
 
@@ -40,12 +41,9 @@ The [model](docs/training.md) has **66,392,871 parameters** across embeddings (2
 
 *Figure 2. Forward pass and offset-based decoding.*
 
-</details>
+## Dataset, split and preprocessing
 
-<details>
-<summary><strong>Dataset, split and preprocessing</strong></summary>
-
-The [v1 pilot](PII_Training_v1.ipynb) used English examples from [Ai4Privacy Mini](https://huggingface.co/datasets/ai4privacy/openpii-masking-mini-10k). [V2](PII_Training_v2.ipynb) continued training on synthetic English text from [Ai4Privacy OpenPII](https://huggingface.co/datasets/ai4privacy/pii-masking-openpii-1m). Each v2 split contains all 19 PII categories.
+The [v1 pilot](PII_Training_v1.ipynb) used English examples from [Ai4Privacy Mini](https://huggingface.co/datasets/ai4privacy/openpii-masking-mini-10k). [V2](PII_Training_v2.ipynb) continued training on synthetic English text from [Ai4Privacy OpenPII](https://huggingface.co/datasets/ai4privacy/pii-masking-openpii-1m). Each v2 split contains all 19 PII categories. Ai4Privacy / Ai Suisse SA publishes both datasets under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The repository includes preprocessing and training code, aggregate results and illustrative test excerpts. The dataset files are excluded.
 
 | V2 split | Records | Annotated entities | Median characters per record |
 |---|---:|---:|---:|
@@ -62,10 +60,7 @@ The [v1 pilot](PII_Training_v1.ipynb) used English examples from [Ai4Privacy Min
 
 **Token labels.** The WordPiece tokenizer preserved offsets into the original text and capped training sequences at 512 tokens. BIO tagging marks the first token of an entity with `B-`, subsequent tokens with `I-` and text outside entities with `O`. For example, a two-token city receives `B-CITY` and `I-CITY`. Only fully enclosed tokens receive entity labels. The loss ignores special tokens, padding and ambiguous or partially overlapping tokens. [Preprocessing details](docs/training.md#data-and-preprocessing).
 
-</details>
-
-<details>
-<summary><strong>Hyperparameter selection and training curve</strong></summary>
+## Hyperparameter selection and training curve
 
 | Setting | V1 pilot | V2 continued training |
 |---|---|---|
@@ -86,8 +81,6 @@ The settings were chosen heuristically. V2 halved the learning rate to make smal
 
 *Figure 3. Training loss fell from 0.1702 to 0.0435 across [25 logged intervals](experiments/v2/training_history.json). The two orange markers show validation loss at the end of each epoch.*
 
-</details>
-
 ## Results
 
 Both checkpoints ran on the same 1,500 synthetic English test records with 12,335 annotated entities. An exact match requires both character boundaries and the category to agree. Micro F1 combines precision and recall using counts pooled across all categories. Complete coverage means predictions covered every annotated character in a record, regardless of label.
@@ -103,6 +96,8 @@ Both checkpoints ran on the same 1,500 synthetic English test records with 12,33
 
 V2 matched 11,405 entities exactly, achieving **91.12% F1** on a task where even a one-character boundary error loses credit. [Category scores](docs/evaluation.md#category-results) show where that result comes from. Dates and email addresses accounted for 2,392 annotations and scored 99.80% and 99.39% F1, respectively. Recurring punctuation may help the model recognize both formats.
 
+For email addresses, a [regular expression](experiments/v2/email_baseline.json) already achieved 97.36% F1. V2 found 894 of 898 annotated emails, compared with 867 for the rule, and reduced extra detections from 16 to 7. This comparison covers email only. The 19-category comparison against v1 gives a broader measure of the improvement.
+
 Given names and surnames accounted for **515 of the 930 annotations without an exact match**. F1 was 77.64% for surnames and 71.54% for driver's licence numbers. Names can resemble ordinary words, and different identifiers can share a format. In test record 42, for example, the model located an ID card number exactly but labeled it as a driver's licence number.
 
 **A high character score can hide a missed detail.** V2 covered 99.52% of annotated characters and fully covered 97.10% of entities. Yet **310 of 1,500 records (20.67%)** retained at least one annotated character. Even complete coverage cannot rule out identifying details the annotations missed.
@@ -111,8 +106,7 @@ Given names and surnames accounted for **515 of the 930 annotations without an e
 
 V2 processed each full synthetic record. The expected redaction uses the dataset annotations, and the model output uses the [predicted spans](experiments/v2/coverage.json). Both excerpts use one-based record numbers.
 
-<details>
-<summary><strong>Record 1 · All 8 entities matched</strong></summary>
+#### Record 1 · All 8 entities matched
 
 The sender line and borrower details contain all eight annotated entities. The memo heading, recipient, subject and closing sentence are omitted.
 
@@ -124,10 +118,7 @@ The sender line and borrower details contain all eight annotated entities. The m
 
 The model treated the multi-part given name as one entity and separated the building number, street, city and postal code correctly.
 
-</details>
-
-<details>
-<summary><strong>Record 17 · 11 of 12 entities matched, city missed</strong></summary>
+#### Record 17 · 11 of 12 entities matched, city missed
 
 The complete sentence containing the error appears below. The preceding review summary and following finance sentence are omitted. All nine annotations outside this sentence matched.
 
@@ -139,13 +130,11 @@ The complete sentence containing the error appears below. The preceding review s
 
 The model removed the phone number and postal code but left the full city name visible. No prediction overlapped the six characters at offsets `[409, 415)`.
 
-</details>
-
 [Evaluation and error analysis](docs/evaluation.md) covers partial redactions, label errors, an email baseline and a formatting experiment. [Reproduce the measurements](docs/evaluation.md#reproduce-the-results).
 
-## Limits and responsible use
+## Ethical considerations and limitations
 
-A missed location combined with a date could identify someone in a shared report. Check both versions before release. The model can miss names and identifiers or remove useful text. It does not inspect text inside images or vector artwork. Scanned PDFs and DOCX are unsupported. [Privacy and document limitations](docs/evaluation.md#limits-and-responsible-use).
+A missed location combined with a date could identify someone in a shared report. Training and evaluation used synthetic English records. Unfamiliar names, languages and document layouts may have different error rates, so relying on automatic redaction alone could expose some groups more often than others. Check both versions before release. The model can miss names and identifiers or remove useful text. It does not inspect text inside images or vector artwork. Scanned PDFs and DOCX are unsupported. [Privacy and document limitations](docs/evaluation.md#limits-and-responsible-use).
 
 ## Author
 

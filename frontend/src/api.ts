@@ -34,7 +34,7 @@ export async function redactText(text: string, signal: AbortSignal): Promise<Red
       referrerPolicy: 'no-referrer',
     });
   } catch {
-    throw new Error('Cannot reach the API. Start FastAPI on port 8000 and try again.');
+    throw new Error('Cannot reach the API. Check that the redaction server is running and try again.');
   }
   // Do not display raw errors: an upstream server could echo submitted PII.
   if (!response.ok) throw new Error(response.status === 422

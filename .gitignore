@@ -26,6 +26,12 @@ checkpoint-*/
 *credentials*
 *secret*
 
+# Only the vetted, sharded inference checkpoint belongs in Git.
+!/checkpoint/v2/model-?????-of-00005.safetensors
+!/checkpoint/v2/special_tokens_map.json
+!/checkpoint/v2/tokenizer.json
+!/checkpoint/v2/tokenizer_config.json
+
 # Temporary files
 *.log
 *.zip

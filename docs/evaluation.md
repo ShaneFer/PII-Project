@@ -125,14 +125,14 @@ Imagine sharing a redacted case note with a research team. A location left besid
 
 ## Reproduce the results
 
-Use the [installed Python environment](../INSTALL.md), activated at the repository root. For the benchmark, copy the original export's `test.jsonl` to `data/test_v2.jsonl`. Each UTF-8 JSON line requires `source_text` and a `privacy_mask` list of `start`, `end` and `label` objects. Check the [test hash](../experiments/v2/split_manifest.json) and [model hashes](../experiments/v2/model_sha256.json) before comparing results. The commands below write separate local outputs under the ignored data folder.
+Use the [installed Python environment](../INSTALL.md), activated at the repository root. For the benchmark, copy the original export's `test.jsonl` to `data/test_v2.jsonl`. Each UTF-8 JSON line requires `source_text` and a `privacy_mask` list of `start`, `end` and `label` objects. Check the [test hash](../experiments/v2/split_manifest.json) and [bundled weight hashes](../checkpoint/v2/sha256.json) before comparing results. The commands below write separate local outputs under the ignored data folder.
 
 ```powershell
-python -m pii_redaction.evaluate data/test_v2.jsonl --model-dir models/pii-distilbert-v2 --examples 1 17 18 42 --output data/v2-results.json
+python -m pii_redaction.evaluate data/test_v2.jsonl --model-dir checkpoint/v2 --examples 1 17 18 42 --output data/v2-results.json
 python -m pii_redaction.evaluate data/test_v2.jsonl --model-dir models/pii-distilbert-v1 --output data/v1-results.json
 python -m pii_redaction.evaluate data/test_v2.jsonl --backend regex --output data/email-results.json
 ```
 
 For the optional overlap audit, use the three original JSONL files in the notebook's `PII_v2_splits_verified` directory. Run `python scripts/audit_splits.py data/train.jsonl data/validation.jsonl data/test_v2.jsonl` with the corresponding local paths. The audit refuses files with different hashes and prints only aggregate statistics.
 
-The saved comparison used CPU inference with PyTorch 2.15.0 and Transformers 4.57.6. The reports include input and single-file weight hashes when available. Omit `--examples` for aggregate-only results. The independent formatting diagnostic needs only v2 and regenerates `experiments/v2/format_probe.json` with `python -m scripts.format_probe`.
+The saved comparison used CPU inference with PyTorch 2.15.0 and Transformers 4.57.6. The recorded reports include the input and [original single-file weight hashes](../experiments/v2/model_sha256.json). New evaluations with the bundled model record hashes for its individual files. Omit `--examples` for aggregate-only results. The independent formatting diagnostic needs only v2 and regenerates `experiments/v2/format_probe.json` with `python -m scripts.format_probe`.

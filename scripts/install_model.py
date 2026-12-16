@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "models" / "pii-distilbert-v2"
@@ -57,10 +57,13 @@ def main():
     if bool(args.repo) != bool(args.revision):
         parser.error("--repo and --revision must be supplied together")
     hashes = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    if args.verify:
-        verify(args.dest, hashes)
-    else:
-        install(args.dest, hashes, args.source, args.repo, args.revision)
+    try:
+        if args.verify:
+            verify(args.dest, hashes)
+        else:
+            install(args.dest, hashes, args.source, args.repo, args.revision)
+    except (OSError, ValueError, KeyError, BadZipFile) as exc:
+        parser.exit(1, f"Model setup failed: {exc}\n")
     print(f"Verified v2 runtime files in {args.dest}")
 
 
